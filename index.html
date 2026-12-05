@@ -44,6 +44,13 @@ h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.02em;margin
 .btn-ghost:hover{background:var(--line)}
 .btn svg{width:18px;height:18px;flex:none}
 .top .btn{padding:11px 18px;font-size:14px}
+.menu{display:flex;gap:24px;margin-left:auto;margin-right:20px}
+.menu a{font-size:14px;font-weight:500;color:var(--ink-2);white-space:nowrap;transition:color .2s}
+.menu a:hover{color:var(--accent)}
+@media (max-width:899px){.menu{display:none}}
+section[id]{scroll-margin-top:80px}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* первый экран */
 .hero{position:relative;display:grid;gap:40px;padding:44px 0 64px;align-items:center}
@@ -180,6 +187,12 @@ footer{padding:26px 0 40px;color:var(--ink-3);font-size:14px;display:flex;flex-w
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="#"><i id="brandInit"></i><span id="brandName"></span></a>
+  <nav class="menu" aria-label="Разделы сайта">
+    <a href="#why">Зачем сайт</a>
+    <a href="#how">Как работаю</a>
+    <a href="#works">Работы</a>
+    <a href="#services">Услуги и цены</a>
+  </nav>
   <a class="btn btn-main" href="#write">Написать</a>
 </div></header>
 
