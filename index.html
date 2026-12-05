@@ -81,13 +81,18 @@ h1 em{font-style:normal;color:var(--accent)}
 .phone .notch{position:absolute;top:calc(var(--pw,250px) * .055);left:50%;transform:translateX(-50%);width:28%;height:calc(var(--pw,250px) * .06);background:#0E0F13;border-radius:999px;z-index:2}
 @keyframes scrollshot{0%,8%{transform:translateY(0)}92%,100%{transform:translateY(var(--shift,-70%))}}
 @media (prefers-reduced-motion:reduce){.phone .screen img{animation:none}}
-.fan{position:relative;height:clamp(440px,52vw,600px)}
-.fan .phone{position:absolute;top:50%;left:50%}
-.fan .phone:nth-child(1){--pw:clamp(190px,21vw,262px);transform:translate(-50%,-50%);z-index:3}
-.fan .phone:nth-child(2){--pw:clamp(150px,16vw,206px);transform:translate(-118%,-42%) rotate(-7deg);z-index:2;opacity:.96}
-.fan .phone:nth-child(3){--pw:clamp(150px,16vw,206px);transform:translate(18%,-40%) rotate(7deg);z-index:1;opacity:.96}
-.fan::before{content:"";position:absolute;inset:8% 6%;border-radius:50%;background:radial-gradient(closest-side,var(--sky),transparent 72%)}
-.fan.empty{display:grid;place-items:center;background:var(--soft);border-radius:var(--r);color:var(--ink-3);text-align:center;padding:24px}
+.fan{position:relative;height:clamp(440px,52vw,600px);perspective:1500px;cursor:grab;touch-action:pan-y;user-select:none}
+.fan:active{cursor:grabbing}
+.fan .ring{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.fan::before{content:"";position:absolute;left:4%;right:4%;bottom:4%;height:36%;border-radius:50%;background:radial-gradient(closest-side,var(--sky),transparent 72%)}
+.fan.empty{display:grid;place-items:center;background:var(--soft);border-radius:var(--r);color:var(--ink-3);text-align:center;padding:24px;cursor:default}
+.fan .hint{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:13px;color:var(--ink-3);background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:999px;padding:6px 14px;pointer-events:none;white-space:nowrap}
+.c3d{position:absolute;top:46%;left:50%;width:clamp(160px,17vw,240px);transform-style:preserve-3d}
+.c3d__in{backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 30px 50px -25px rgb(14 27 51/.45)}
+.c3d__bar{display:flex;gap:5px;align-items:center;padding:7px 9px;border-bottom:1px solid var(--line);background:var(--soft)}
+.c3d__bar i{width:7px;height:7px;border-radius:50%;background:#C9D4E6}
+.c3d__in img{display:block;width:100%;height:auto;pointer-events:none}
+.c3d__back{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;background:linear-gradient(150deg,var(--accent),#3E7BF0);color:#fff;display:grid;place-items:center;text-align:center;padding:12px;font:600 15px/1.35 var(--display);box-shadow:0 30px 50px -25px rgb(14 27 51/.45)}
 
 /* разделы */
 section.block{padding:72px 0;border-top:1px solid var(--line)}
@@ -327,12 +332,52 @@ footer{padding:26px 0 40px;color:var(--ink-3);font-size:14px;display:flex;flex-w
     try { navigator.clipboard.writeText(msg); toast('Текст сообщения скопирован – вставьте его в чат MAX'); } catch (_) {}
   });
 
-  // живой телефон
-  const phone = (c, dur) => `<div class="phone" style="--dur:${dur}s"><div class="notch"></div><div class="screen">${c.mobile ? `<img src="${esc(c.mobile)}" alt="Сайт ${esc(c.title)} на телефоне" loading="lazy" data-shift>` : ''}</div></div>`;
+  // 3D-карусель работ: автоповорот + перетаскивание
   const fan = $('fan');
-  const withShots = cases.filter((c) => c.mobile);
-  if (withShots.length) fan.innerHTML = withShots.slice(0, 3).map((c, i) => phone(c, 20 + i * 4)).join('');
-  else { fan.classList.add('empty'); fan.textContent = 'Здесь появятся ваши работы: скажите Клоду «добавь в витрину сайт …»'; }
+  const withShots = cases.filter((c) => c.desktop || c.mobile);
+  if (!withShots.length) {
+    fan.classList.add('empty');
+    fan.textContent = 'Здесь появятся ваши работы: скажите Клоду «добавь в витрину сайт …»';
+  } else {
+    const ring = document.createElement('div');
+    ring.className = 'ring';
+    const step = 360 / withShots.length;
+    const cards3d = withShots.map((c) => {
+      const el = document.createElement('div');
+      el.className = 'c3d';
+      el.innerHTML = `<div class="c3d__in"><div class="c3d__bar"><i></i><i></i><i></i></div><img src="${esc(c.desktop || c.mobile)}" alt="Сайт ${esc(c.title)}" loading="lazy" draggable="false"></div><div class="c3d__back">${esc(c.title)}</div>`;
+      ring.appendChild(el);
+      return el;
+    });
+    const hint = document.createElement('span');
+    hint.className = 'hint';
+    hint.textContent = 'Тяните, чтобы крутить';
+    fan.appendChild(ring);
+    fan.appendChild(hint);
+    let R = 300;
+    const layout = () => {
+      R = Math.min(fan.clientWidth * 0.44, 500);
+      cards3d.forEach((el, i) => { el.style.transform = `translate(-50%,-50%) rotateY(${i * step}deg) translateZ(${R}px)`; });
+    };
+    layout();
+    addEventListener('resize', layout);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let ang = 0, vel = 0, dragging = false, lastX = 0, idle = 0;
+    const AUTO = reduce ? 0 : 0.15;
+    fan.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; vel = 0; idle = 0; fan.setPointerCapture(e.pointerId); });
+    fan.addEventListener('pointermove', (e) => { if (!dragging) return; const dx = e.clientX - lastX; lastX = e.clientX; ang += dx * 0.25; vel = dx * 0.25; idle = 0; });
+    const stop = () => { dragging = false; };
+    fan.addEventListener('pointerup', stop);
+    fan.addEventListener('pointercancel', stop);
+    (function spin() {
+      if (!dragging) {
+        if (Math.abs(vel) > 0.02) { ang += vel; vel *= 0.96; idle = 0; }
+        else { ang += AUTO; idle += 1; }
+      }
+      ring.style.transform = `rotateX(-6deg) rotateY(${ang}deg)`;
+      requestAnimationFrame(spin);
+    })();
+  }
 
   // работы – сетка карточек
   const badge = (c) => c.kind === 'real' ? '<span class="badge real">Реальный заказ</span>' : c.kind === 'study' ? '<span class="badge study">Учебный кейс</span>' : '<span class="badge demo">Демо-проект</span>';
