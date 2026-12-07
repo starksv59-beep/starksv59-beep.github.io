@@ -84,15 +84,18 @@ h1 em{font-style:normal;color:var(--accent)}
 .fan{position:relative;height:clamp(440px,52vw,600px);perspective:1500px;cursor:grab;touch-action:pan-y;user-select:none}
 .fan:active{cursor:grabbing}
 .fan .ring{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
-.fan::before{content:"";position:absolute;left:4%;right:4%;bottom:4%;height:36%;border-radius:50%;background:radial-gradient(closest-side,var(--sky),transparent 72%)}
+.fan::before{content:"";position:absolute;left:4%;right:4%;bottom:2%;height:36%;border-radius:50%;background:radial-gradient(closest-side,var(--sky),transparent 72%)}
+.fan .disc{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);width:min(94%,1000px);height:34%;border-radius:50%;background:radial-gradient(closest-side,rgb(255 255 255/.6),rgb(255 255 255/.22) 58%,transparent 75%);border:1px solid rgb(255 255 255/.55);box-shadow:0 34px 60px -30px rgb(14 27 51/.4);pointer-events:none}
 .fan.empty{display:grid;place-items:center;background:var(--soft);border-radius:var(--r);color:var(--ink-3);text-align:center;padding:24px;cursor:default}
 .fan .hint{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:13px;color:var(--ink-3);background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:999px;padding:6px 14px;pointer-events:none;white-space:nowrap}
-.c3d{position:absolute;top:46%;left:50%;width:clamp(160px,17vw,240px);transform-style:preserve-3d}
-.c3d__in{backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 30px 50px -25px rgb(14 27 51/.45)}
+.c3d{position:absolute;top:44%;left:50%;width:clamp(160px,17vw,240px);transform-style:preserve-3d}
+.c3d__in{backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 30px 50px -25px rgb(14 27 51/.45);animation:c3dfloat 7s ease-in-out infinite}
+@keyframes c3dfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@media (prefers-reduced-motion:reduce){.c3d__in{animation:none}}
 .c3d__bar{display:flex;gap:5px;align-items:center;padding:7px 9px;border-bottom:1px solid var(--line);background:var(--soft)}
 .c3d__bar i{width:7px;height:7px;border-radius:50%;background:#C9D4E6}
 .c3d__in img{display:block;width:100%;height:auto;pointer-events:none}
-.c3d__back{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;background:linear-gradient(150deg,var(--accent),#3E7BF0);color:#fff;display:grid;place-items:center;text-align:center;padding:12px;font:600 15px/1.35 var(--display);box-shadow:0 30px 50px -25px rgb(14 27 51/.45)}
+.c3d__back{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;background:linear-gradient(160deg,#ffffff,#eef2fa);border:1px solid var(--line);color:#8FA3C8;display:grid;place-items:center;text-align:center;padding:12px;font:600 14px/1.35 var(--display);box-shadow:0 30px 50px -25px rgb(14 27 51/.45)}
 
 /* разделы */
 section.block{padding:72px 0;border-top:1px solid var(--line)}
@@ -332,9 +335,9 @@ footer{padding:26px 0 40px;color:var(--ink-3);font-size:14px;display:flex;flex-w
     try { navigator.clipboard.writeText(msg); toast('Текст сообщения скопирован – вставьте его в чат MAX'); } catch (_) {}
   });
 
-  // 3D-карусель работ: автоповорот + перетаскивание
+  // 3D-карусель работ: автоповорот + перетаскивание (9 карточек, как журнал)
   const fan = $('fan');
-  const withShots = cases.filter((c) => c.desktop || c.mobile);
+  const withShots = cases.filter((c) => c.desktop || c.mobile).slice(0, 9);
   if (!withShots.length) {
     fan.classList.add('empty');
     fan.textContent = 'Здесь появятся ваши работы: скажите Клоду «добавь в витрину сайт …»';
@@ -342,16 +345,20 @@ footer{padding:26px 0 40px;color:var(--ink-3);font-size:14px;display:flex;flex-w
     const ring = document.createElement('div');
     ring.className = 'ring';
     const step = 360 / withShots.length;
-    const cards3d = withShots.map((c) => {
+    const cards3d = withShots.map((c, i) => {
       const el = document.createElement('div');
       el.className = 'c3d';
       el.innerHTML = `<div class="c3d__in"><div class="c3d__bar"><i></i><i></i><i></i></div><img src="${esc(c.desktop || c.mobile)}" alt="Сайт ${esc(c.title)}" loading="lazy" draggable="false"></div><div class="c3d__back">${esc(c.title)}</div>`;
+      el.querySelector('.c3d__in').style.animationDelay = (i * 0.5) + 's';
       ring.appendChild(el);
       return el;
     });
+    const disc = document.createElement('div');
+    disc.className = 'disc';
+    fan.appendChild(disc);
     const hint = document.createElement('span');
     hint.className = 'hint';
-    hint.textContent = 'Тяните, чтобы крутить';
+    hint.textContent = 'Тяните, чтобы повернуть';
     fan.appendChild(ring);
     fan.appendChild(hint);
     let R = 300;
@@ -363,7 +370,7 @@ footer{padding:26px 0 40px;color:var(--ink-3);font-size:14px;display:flex;flex-w
     addEventListener('resize', layout);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let ang = 0, vel = 0, dragging = false, lastX = 0, idle = 0;
-    const AUTO = reduce ? 0 : 0.15;
+    const AUTO = reduce ? 0 : 0.045;
     fan.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; vel = 0; idle = 0; fan.setPointerCapture(e.pointerId); });
     fan.addEventListener('pointermove', (e) => { if (!dragging) return; const dx = e.clientX - lastX; lastX = e.clientX; ang += dx * 0.25; vel = dx * 0.25; idle = 0; });
     const stop = () => { dragging = false; };
@@ -374,7 +381,7 @@ footer{padding:26px 0 40px;color:var(--ink-3);font-size:14px;display:flex;flex-w
         if (Math.abs(vel) > 0.02) { ang += vel; vel *= 0.96; idle = 0; }
         else { ang += AUTO; idle += 1; }
       }
-      ring.style.transform = `rotateX(-6deg) rotateY(${ang}deg)`;
+      ring.style.transform = `rotateX(-24deg) rotateY(${ang}deg)`;
       requestAnimationFrame(spin);
     })();
   }
