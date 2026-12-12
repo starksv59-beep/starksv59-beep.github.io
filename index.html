@@ -278,7 +278,7 @@ footer{padding:15px 0 40px;color:var(--ink-3);font-size:14px;display:flex;flex-w
       <div class="cta" data-cta></div>
       <div class="facts" id="facts"></div>
     </div>
-    <div class="fan" id="fan" aria-label="Мои работы"><iframe class="fan-frame" src="carousel/index.html" title="3D-карусель работ" loading="lazy"></iframe></div>
+    <div class="fan" id="fan" aria-label="Мои работы"><iframe class="fan-frame" src="carousel/index.html" title="3D-карусель работ"></iframe></div>
   </section>
 
   <section class="block" id="why">
@@ -388,7 +388,7 @@ footer{padding:15px 0 40px;color:var(--ink-3);font-size:14px;display:flex;flex-w
   const niches = [...new Set(cases.map((c) => c.niche).filter(Boolean))];
   const word = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; };
   $('facts').innerHTML = [
-    cases.length ? `<span><b>55</b>${word(cases.length, 'сайт', 'сайта', 'сайтов')} в работах</span>` : '',
+    cases.length ? `<span><b>${cases.length}</b>${word(cases.length, 'сайт', 'сайта', 'сайтов')} в работах</span>` : '',
     real ? `<span><b>${real}</b>${word(real, 'реальный заказ', 'реальных заказа', 'реальных заказов')}</span>` : '',
     niches.length ? `<span><b>17</b>${word(17, 'ниша', 'ниши', 'ниш')}</span>` : ''
   ].join('');
