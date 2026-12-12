@@ -237,6 +237,9 @@ section.block{padding:32px 0;border-top:1px solid var(--line)}
 .final .cta{margin-top:28px}
 .final .btn-ghost{background:rgba(255,255,255,.1);color:#fff}
 .final .btn-ghost:hover{background:rgba(255,255,255,.18)}
+.final .phone-line{margin-top:18px}
+.final .phone-line a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.final .phone-line a:hover{color:#bcd3ff}
 .chat{background:#fff;color:var(--ink);border-radius:24px;padding:18px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);max-width:380px;justify-self:center;width:100%}
 .chat .who{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .chat .who img,.chat .who b{width:36px;height:36px;border-radius:50%;object-fit:cover}
@@ -354,6 +357,7 @@ footer{padding:15px 0 40px;color:var(--ink-3);font-size:14px;display:flex;flex-w
       <div class="eyebrow" style="color:rgba(255,255,255,.6)">Написать</div>
       <h2 id="finalTitle">Покажу демо вашего сайта</h2>
       <p>Нажмите на мессенджер – сообщение уже набрано, останется отправить. Отвечаю в течение дня.</p>
+      <p class="phone-line">Или позвоните: <a href="tel:+79067625909">+7 (906) 762-59-09</a></p>
       <div class="cta" data-cta></div>
     </div>
     <div class="chat" aria-hidden="true">
@@ -410,7 +414,7 @@ footer{padding:15px 0 40px;color:var(--ink-3);font-size:14px;display:flex;flex-w
   $('lead').textContent = D.lead || 'Соберу готовое демо вашего сайта до разговора – вы смотрите результат, а потом решаете.';
   $('chatAva').innerHTML = ava; $('chatName').textContent = D.name;
   $('bubble').textContent = D.message;
-  $('foot').textContent = `© ${new Date().getFullYear()} ${D.name}${D.city ? ', ' + D.city : ''}`;
+  $('foot').innerHTML = `© ${new Date().getFullYear()} ${D.name}${D.city ? ', ' + D.city : ''} · <a href="tel:+79067625909" style="color:inherit">+7 (906) 762-59-09</a>`;
 
   const cases = D.cases || [];
   const real = cases.filter((c) => c.kind === 'real').length;
