@@ -22,6 +22,12 @@
   .wrap{width:100%;display:flex;justify-content:center;overflow:hidden}
   .scaler{margin:0 auto}
 
+  /* на узких экранах прижимаем сцену к верху, без пустоты */
+  @media (max-width:700px){
+    body{place-items:start center}
+    .wrap{padding-top:4px}
+  }
+
   /* логическая сцена */
   .stage{width:1150px;height:640px;position:relative;perspective:1500px;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
   .scaler{transform-origin:50% 50%}
@@ -185,7 +191,8 @@
     /* масштаб сцены: вписывается в окно с отступом 25px от боковых кромок */
     const scaler = document.querySelector('.scaler');
     const fit = () => {
-      const s = Math.min(1.6, (innerWidth - 50) / 1150, (innerHeight - 6) / 700);
+      const pad = innerWidth < 700 ? 14 : 50;
+      const s = Math.min(1.6, (innerWidth - pad) / 1150, (innerHeight - 6) / 700);
       scaler.style.transform = 'scale(' + s + ')';
     };
     addEventListener('resize', fit); fit();
