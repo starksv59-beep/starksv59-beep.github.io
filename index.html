@@ -345,6 +345,13 @@ footer{padding:15px 0 40px;color:var(--ink-3);font-size:14px;display:flex;flex-w
 
   <section class="block" id="works">
     <div class="block-head reveal"><div><div class="eyebrow">Работы</div><h2>Сайты, которые я собираю</h2></div><p id="worksNote"></p></div>
+    <style>
+    .fbar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}
+    .fbtn{border:1px solid var(--line);background:#fff;color:var(--ink-2);font:600 14px/1 var(--body);border-radius:999px;padding:11px 18px;cursor:pointer;transition:all .2s}
+    .fbtn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+    .fbtn.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 10px 20px -12px var(--accent)}
+    </style>
+    <div class="fbar" id="fbar"></div>
     <div class="wgrid" id="cases"></div>
   </section>
 
@@ -540,11 +547,18 @@ footer{padding:15px 0 40px;color:var(--ink-3);font-size:14px;display:flex;flex-w
     try { navigator.clipboard.writeText(msg); toast('Текст сообщения скопирован – вставьте его в чат MAX'); } catch (_) {}
   });
 
-  // работы – сетка карточек
+  // работы – сетка карточек: отнесение работы к группе ниш
+  const catOf = (c) => {
+    const t = ((c.niche || '') + ' ' + (c.title || '')).toLowerCase();
+    if (/автомой|шиномонтаж|детейлинг|авто/.test(t)) return 'Авто';
+    if (/салон|ресниц|бров|фитнес|красот/.test(t)) return 'Красота';
+    if (/окн|ремонт|камн/.test(t)) return 'Дом и ремонт';
+    return 'Другое';
+  };
   const badge = (c) => c.kind === 'real' ? '<span class="badge real">Реальный заказ</span>' : c.kind === 'study' ? '<span class="badge study">Учебный кейс</span>' : '<span class="badge demo">Демо-проект</span>';
   const shot = (c) => c.desktop ? `<span class="shot"><span class="browser"><span class="bar"><i></i><i></i><i></i><span>${esc((c.url || '').replace(/^https?:\/\//, ''))}</span></span><img src="${esc(c.desktop)}" alt="Сайт ${esc(c.title)}" loading="lazy"></span></span>` : '';
   $('cases').innerHTML = cases.map((c) => `
-    <a class="wcard reveal" href="${esc(c.url || '#')}" target="_blank" rel="noopener">
+    <a class="wcard reveal" data-cat="${esc(catOf(c))}" href="${esc(c.url || '#')}" target="_blank" rel="noopener">
       ${shot(c)}
       <span class="wcard__body">
         <span class="meta">${badge(c)}<span>${esc([c.niche, c.city].filter(Boolean).join(' · '))}</span></span>
@@ -552,6 +566,21 @@ footer{padding:15px 0 40px;color:var(--ink-3);font-size:14px;display:flex;flex-w
         <span class="open">Открыть сайт →</span>
       </span>
     </a>`).join('') || '<p style="color:var(--ink-3)">Работы появятся здесь.</p>';
+  // фильтр работ по нишам
+  const CAT_ORDER = ['Авто', 'Красота', 'Дом и ремонт', 'Другое'];
+  const cats = ['Все', ...CAT_ORDER.filter((c) => cases.some((x) => catOf(x) === c))];
+  $('fbar').innerHTML = cats.map((c, i) => {
+    const n = c === 'Все' ? cases.length : cases.filter((x) => catOf(x) === c).length;
+    return `<button type="button" class="fbtn${i === 0 ? ' on' : ''}" data-f="${esc(c)}">${esc(c)} · ${n}</button>`;
+  }).join('');
+  $('fbar').addEventListener('click', (e) => {
+    const b = e.target.closest('.fbtn'); if (!b) return;
+    document.querySelectorAll('.fbtn').forEach((x) => x.classList.toggle('on', x === b));
+    const f = b.dataset.f;
+    document.querySelectorAll('#cases .wcard').forEach((card) => {
+      card.style.display = (f === 'Все' || card.dataset.cat === f) ? '' : 'none';
+    });
+  });
 
   // услуги – карточки с иконками, цена жирным под названием
   const svcIco = [
