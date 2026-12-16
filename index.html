@@ -568,7 +568,9 @@ footer{padding:15px 0 40px;color:var(--ink-3);font-size:14px;display:flex;flex-w
   $('orderDone').addEventListener('click', closeOrder);
   ov.addEventListener('click', (e) => { if (e.target === ov) closeOrder(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !ov.hidden) closeOrder(); });
+  const botBtnName = (D.messengers && D.messengers.bot) ? String(D.messengers.bot).replace(/^@|https?:\/\/t\.me\//g, '') : '';
   document.querySelectorAll('.top a.btn-main').forEach((a) => {
+    if (botBtnName && (a.getAttribute('href') || '').includes(`t.me/${botBtnName}`)) return;
     a.removeAttribute('href');
     a.setAttribute('role', 'button');
     a.addEventListener('click', (e) => { e.preventDefault(); orderSrc = 'order'; openOrder(); });
@@ -593,6 +595,9 @@ footer{padding:15px 0 40px;color:var(--ink-3);font-size:14px;display:flex;flex-w
   document.querySelectorAll('[data-cta] a.btn').forEach((a) => {
     const href = a.getAttribute('href') || '';
     if (!/t\.me\/|wa\.me\/|max\.ru\//.test(href)) return;
+    // кнопка бота-продавца ведёт сразу в бот – её не трогаем
+    const botName = M.bot ? String(M.bot).replace(/^@|https?:\/\/t\.me\//g, '') : '';
+    if (botName && href.includes(`t.me/${botName}`)) return;
     const src = /wa\.me\//.test(href) ? 'whatsapp' : /max\.ru\//.test(href) ? 'max' : 'telegram';
     a.removeAttribute('href');
     a.setAttribute('role', 'button');
