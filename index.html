@@ -540,7 +540,7 @@ footer{padding:15px 0 40px;color:var(--ink-3);font-size:14px;display:flex;flex-w
     btn.disabled = true; btn.textContent = 'Отправляю…';
     let ok = false;
     try {
-      const r = await fetch(`https://api.telegram.org/bot${'8966846595:AAF2QxUrd_3CO2Kzav3Hvug1-ZUgJyzljFA'}/sendMessage`, {
+      const r = await fetch('https://vsh-gotika.starksv59.workers.dev/', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chat_id: 5170469922, text })
       });
